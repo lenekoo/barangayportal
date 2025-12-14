@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay Budget & Project Transparency Portal</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --dark-blue: #1d4ed8;
+            --light-blue: #0ea5e9;
+            --green: #10b981;
+            --dark-green: #059669;
+            --light-bg: #f8fafc;
+            --dark-bg: #1e293b;
+            --gray: #64748b;
+            --light-gray: #e2e8f0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #334155;
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-blue), var(--light-blue));
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-blue), var(--light-blue));
+            color: white;
+            padding: 80px 0;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dashboard-card {
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .bg-gradient-blue {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        }
+        
+        .bg-gradient-green {
+            background: linear-gradient(135deg, #10b981, #84cc16);
+        }
+        
+        .bg-gradient-purple {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef);
+        }
+        
+        .bg-gradient-orange {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+        }
+        
+        .document-item {
+            border: 2px solid var(--light-gray);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            background-color: var(--light-bg);
+        }
+        
+        .document-item:hover {
+            background-color: white;
+            border-color: #93c5fd;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .document-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-planned {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-ongoing {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-completed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .footer {
+            background-color: var(--dark-bg);
+            color: white;
+            padding: 40px 0 20px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--light-blue));
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--dark-blue), #0d94d4);
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary-blue), var(--light-blue));
+            border-radius: 2px;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        .project-card {
+            border-left: 4px solid;
+            transition: all 0.3s;
+        }
+        
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .project-infrastructure {
+            border-left-color: #3b82f6;
+        }
+        
+        .project-health {
+            border-left-color: #10b981;
+        }
+        
+        .project-education {
+            border-left-color: #f59e0b;
+        }
+        
+        .project-livelihood {
+            border-left-color: #8b5cf6;
+        }
+
+        #map {
+            height: 450px;
+            border-radius: 12px;
+            z-index: 1;
+        }
+        
+        .photo-marker {
+            background-color: white;
+            border: 3px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+        
+        .photo-marker:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        
+        .photo-marker i {
+            color: var(--primary-blue);
+            font-size: 16px;
+        }
+        
+        .photo-marker.has-photos {
+            border-color: var(--green);
+            background-color: var(--green);
+        }
+        
+        .photo-marker.has-photos i {
+            color: white;
+        }
+        
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .photo-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            cursor: pointer;
+        }
+        
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        
+        .photo-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .photo-count {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background-color: rgba(0,0,0,0.7);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .location-photos {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .location-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .location-title {
+            margin: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+       
+        .was-validated .form-control:invalid,
+        .was-validated .form-select:invalid {
+            border-color: #dc3545;
+            padding-right: calc(1.5em + 0.75rem);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+        
+        .was-validated .form-control:valid,
+        .was-validated .form-select:valid {
+            border-color: #198754;
+            padding-right: calc(1.5em + 0.75rem);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+        
+        .alert {
+            border-radius: 8px;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .spinner-border {
+            vertical-align: middle;
+        }
+        
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+        }
+        
+        /* NEW: Active button styles */
+        .btn-outline-primary.active {
+            background: linear-gradient(135deg, var(--primary-blue), var(--light-blue));
+            color: white !important;
+            border-color: var(--primary-blue);
+        }
+        
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, var(--primary-blue), var(--light-blue));
+            color: white;
+            border-color: var(--primary-blue);
+        }
+        
+
+        .document-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .document-preview {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .document-preview iframe {
+            width: 90%;
+            height: 90%;
+            background: white;
+        }
+        
+        .close-preview {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+        
+        .document-stats {
+            background: var(--light-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+        }
+        
+        .document-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .document-tag {
+            background: var(--light-gray);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        @media print {
+            .navbar, .footer, .btn {
+                display: none !important;
+            }
+            
+            .document-item {
+                break-inside: avoid;
+            }
+ 
+        .document-loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .document-loading.active {
+            display: block;
+        }
+        
+        .document-loading .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* No results message */
+        #noResultsMessage {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Download counter */
+        .download-count {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-left: 5px;
+        }
+        
+        /* File type badges */
+        .file-type-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 5px;
+        }
+        
+        .pdf-badge { background: #ffebee; color: #c62828; }
+        .doc-badge { background: #e3f2fd; color: #1565c0; }
+        .xls-badge { background: #e8f5e9; color: #2e7d32; }
+        .img-badge { background: #fff8e1; color: #f57f17; }
+        
+        /* Document preview overlay */
+        .preview-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            display: none;
+        }
+        
+        .preview-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            height: 90%;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        /* Search highlight */
+        .highlight {
+            background-color: #ffeb3b;
+            padding: 1px 3px;
+            border-radius: 3px;
+        }
+        
+        /* Quick actions */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#home">
+                <i class="fas fa-landmark me-2"></i>
+                <span>Barangay Transparency Portal</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#budget">Budget</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#location">Location</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#documents">Documents</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#feedback">Feedback</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                </ul>
+                
+                <div class="ms-lg-3 mt-3 mt-lg-0">
+           <a href="php/login.php" class="btn btn-outline-light">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">Barangay Budget & Project Transparency Portal</h1>
+                    <p class="lead mb-4">Promoting accountability, openness, and citizen engagement through clear and accessible information about barangay funds and projects.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="#budget" class="btn btn-light btn-lg">View Budget</a>
+                        <a href="#projects" class="btn btn-outline-light btn-lg">Explore Projects</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <img src="images/bogologo.png" alt="Barangay Logo" class="img-fluid rounded-3 shadow" style="max-height: 400px;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col">
+                    <h2 class="section-title d-inline-block">Portal Features</h2>
+                    <p class="text-muted">Designed to strengthen trust between local officials and the community</p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 text-center p-4">
+                        <div class="feature-icon bg-gradient-blue mx-auto">
+                            <i class="fas fa-chart-pie text-white fs-4"></i>
+                        </div>
+                        <h5>Budget Tracking</h5>
+                        <p class="text-muted">Visual representation of budget allocations, expenditures, and remaining funds.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 text-center p-4">
+                        <div class="feature-icon bg-gradient-green mx-auto">
+                            <i class="fas fa-tasks text-white fs-4"></i>
+                        </div>
+                        <h5>Project Tracking</h5>
+                        <p class="text-muted">Monitor approved projects with details on timeline, budget, and status.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 text-center p-4">
+                        <div class="feature-icon bg-gradient-purple mx-auto">
+                            <i class="fas fa-folder-open text-white fs-4"></i>
+                        </div>
+                        <h5>Document Repository</h5>
+                        <p class="text-muted">Access financial reports, resolutions, and project documents.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 text-center p-4">
+                        <div class="feature-icon bg-gradient-orange mx-auto">
+                            <i class="fas fa-map-marked-alt text-white fs-4"></i>
+                        </div>
+                        <h5>Location & Photos</h5>
+                        <p class="text-muted">Explore barangay locations and view community photos of projects and events.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Budget Dashboard Section -->
+    <section id="budget" class="py-5 bg-light">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col">
+                    <h2 class="section-title d-inline-block">Budget Tracking Dashboard</h2>
+                    <p class="text-muted">Transparent view of barangay financial allocations and expenditures</p>
+                </div>
+            </div>
+            
+            <div class="row g-4 mb-5">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card dashboard-card p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">Total Budget</p>
+                                <h3 class="mb-0">₱5,280,000</h3>
+                            </div>
+                            <div class="bg-primary bg-opacity-10 p-2 rounded">
+                                <i class="fas fa-wallet text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <span class="text-success"><i class="fas fa-caret-up me-1"></i> 12% increase</span>
+                            <span class="text-muted">from last year</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card dashboard-card p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">Funds Utilized</p>
+                                <h3 class="mb-0">₱3,150,000</h3>
+                            </div>
+                            <div class="bg-warning bg-opacity-10 p-2 rounded">
+                                <i class="fas fa-money-bill-wave text-warning"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <span class="text-primary">59.6% of total budget</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card dashboard-card p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">Remaining Funds</p>
+                                <h3 class="mb-0">₱2,130,000</h3>
+                            </div>
+                            <div class="bg-success bg-opacity-10 p-2 rounded">
+                                <i class="fas fa-piggy-bank text-success"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <span class="text-primary">40.4% of total budget</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card dashboard-card p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">Active Projects</p>
+                                <h3 class="mb-0">14</h3>
+                            </div>
+                            <div class="bg-info bg-opacity-10 p-2 rounded">
+                                <i class="fas fa-hard-hat text-info"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <span class="text-success">7 ongoing</span>
+                            <span class="text-muted">, 7 planned</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card p-4">
+                        <h5 class="mb-4">Budget Allocation by Category</h5>
+                        <div class="chart-container">
+                            <canvas id="budgetChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="card p-4 h-100">
+                        <h5 class="mb-4">Recent Financial Reports</h5>
+                        <div class="list-group list-group-flush">
+                            <a href="php/financial-reports.php" class="list-group-item list-group-item-action">
+                                <div>
+                                    <h6 class="mb-1">Q3 2025 Financial Report</h6>
+                                    <small class="text-muted">Updated: Oct 15, 2025</small>
+                                </div>
+                            </a>
+                            <a href="php/financial-reports.php" class="list-group-item list-group-item-action">
+                                <div>
+                                    <h6 class="mb-1">Infrastructure Budget Breakdown</h6>
+                                    <small class="text-muted">Updated: Oct 10, 2025</small>
+                                </div>
+                            </a>
+                            <a href="php/financial-reports.php" class="list-group-item list-group-item-action">
+                                <div>
+                                    <h6 class="mb-1">Annual Budget 2025</h6>
+                                    <small class="text-muted">Updated: Jan 15, 2025</small>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col">
+                    <h2 class="section-title d-inline-block">Projects & Initiatives</h2>
+                    <p class="text-muted">Track the progress of barangay projects and initiatives</p>
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="d-flex flex-wrap gap-2" id="projectFilters">
+                        <button class="btn btn-outline-primary active" data-filter="all">All Projects</button>
+                        <button class="btn btn-outline-primary" data-filter="infrastructure">Infrastructure</button>
+                        <button class="btn btn-outline-primary" data-filter="health">Health</button>
+                        <button class="btn btn-outline-primary" data-filter="education">Education</button>
+                        <button class="btn btn-outline-primary" data-filter="livelihood">Livelihood</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card project-card project-infrastructure h-100" data-category="infrastructure">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="status-badge status-ongoing">Ongoing</span>
+                                <small class="text-muted">Due: Dec 2025</small>
+                            </div>
+                            <h5 class="card-title">Barangay Health Center Renovation</h5>
+                            <p class="card-text text-muted">Upgrading facilities and equipment at the local health center to improve healthcare services.</p>
+                            <div class="mb-3">
+                                <small class="text-muted">Budget: ₱850,000</small>
+                                <div class="progress mt-2" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: 65%;" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Infrastructure</small>
+                                <a href="php/project-details.php?id=1" class="btn btn-sm btn-outline-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="card project-card project-education h-100" data-category="education">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="status-badge status-completed">Completed</span>
+                                <small class="text-muted">Finished: Aug 2025</small>
+                            </div>
+                            <h5 class="card-title">Computer Literacy Program</h5>
+                            <p class="card-text text-muted">Providing basic computer skills training to out-of-school youth and senior citizens.</p>
+                            <div class="mb-3">
+                                <small class="text-muted">Budget: ₱320,000</small>
+                                <div class="progress mt-2" style="height: 6px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Education</small>
+                                <a href="php/project-details.php?id=2" class="btn btn-sm btn-outline-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="card project-card project-health h-100" data-category="health">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="status-badge status-ongoing">Ongoing</span>
+                                <small class="text-muted">Due: Nov 2025</small>
+                            </div>
+                            <h5 class="card-title">Nutrition Supplement Program</h5>
+                            <p class="card-text text-muted">Providing nutritional supplements to malnourished children in the barangay.</p>
+                            <div class="mb-3">
+                                <small class="text-muted">Budget: ₱280,000</small>
+                                <div class="progress mt-2" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: 40%;" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Health</small>
+                                <a href="php/project-details.php?id=3" class="btn btn-sm btn-outline-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional project cards for filtering demo -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card project-card project-livelihood h-100" data-category="livelihood">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="status-badge status-ongoing">Ongoing</span>
+                                <small class="text-muted">Due: Jan 2026</small>
+                            </div>
+                            <h5 class="card-title">Livelihood Training Program</h5>
+                            <p class="card-text text-muted">Skills training for sustainable livelihood opportunities in the community.</p>
+                            <div class="mb-3">
+                                <small class="text-muted">Budget: ₱500,000</small>
+                                <div class="progress mt-2" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: 30%;" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Livelihood</small>
+                                <a href="php/project-details.php?id=4" class="btn btn-sm btn-outline-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="card project-card project-infrastructure h-100" data-category="infrastructure">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="status-badge status-planned">Planned</span>
+                                <small class="text-muted">Starts: Mar 2026</small>
+                            </div>
+                            <h5 class="card-title">Road Rehabilitation Project</h5>
+                            <p class="card-text text-muted">Repair and improvement of main barangay roads for better transportation.</p>
+                            <div class="mb-3">
+                                <small class="text-muted">Budget: ₱1,200,000</small>
+                                <div class="progress mt-2" style="height: 6px;">
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Infrastructure</small>
+                                <a href="php/project-details.php?id=5" class="btn btn-sm btn-outline-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="card project-card project-health h-100" data-category="health">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="status-badge status-completed">Completed</span>
+                                <small class="text-muted">Finished: Jun 2025</small>
+                            </div>
+                            <h5 class="card-title">Community Vaccination Drive</h5>
+                            <p class="card-text text-muted">Free vaccination program for all residents against common diseases.</p>
+                            <div class="mb-3">
+                                <small class="text-muted">Budget: ₱420,000</small>
+                                <div class="progress mt-2" style="height: 6px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Health</small>
+                                <a href="php/project-details.php?id=6" class="btn btn-sm btn-outline-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="php/all-projects.php" class="btn btn-primary">View All Projects</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Map Section -->
+    <section id="location" class="py-5 bg-light">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col">
+                    <h2 class="section-title d-inline-block">Our Location & Community Photos</h2>
+                    <p class="text-muted">Explore barangay locations and view community photos of projects and events</p>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-8 mb-4 mb-lg-0">
+                    <div class="card">
+                        <div class="card-body p-0">
+                            <div id="map"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="mb-4">Barangay Information</h5>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="bg-primary bg-opacity-10 p-2 rounded me-3">
+                                        <i class="fas fa-map-marker-alt text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Address</h6>
+                                        <p class="text-muted mb-0">Barangay Hall, Bogo City<br>Cebu, Philippines 6010</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="bg-primary bg-opacity-10 p-2 rounded me-3">
+                                        <i class="fas fa-phone text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Phone</h6>
+                                        <p class="text-muted mb-0">(032) 123-4567</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="bg-primary bg-opacity-10 p-2 rounded me-3">
+                                        <i class="fas fa-envelope text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Email</h6>
+                                        <p class="text-muted mb-0">info@barangayportal.gov.ph</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="bg-primary bg-opacity-10 p-2 rounded me-3">
+                                        <i class="fas fa-clock text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Office Hours</h6>
+                                        <p class="text-muted mb-0">Monday - Friday<br>8:00 AM - 5:00 PM</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Explore our community:</strong> Click on the map markers to view photos from different locations.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Documents Section -->
+    <section id="documents" class="py-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col">
+                    <h2 class="section-title d-inline-block">Document Repository</h2>
+                    <p class="text-muted">Access barangay financial reports, resolutions, and project documents</p>
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="documentSearch" placeholder="Search documents...">
+                        <button class="btn btn-primary" type="button" id="searchButton">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex flex-wrap gap-2 justify-content-md-end mt-3 mt-md-0" id="documentFilters">
+                        <button class="btn btn-outline-primary active" data-filter="all">All Documents</button>
+                        <button class="btn btn-outline-primary" data-filter="report">Financial Reports</button>
+                        <button class="btn btn-outline-primary" data-filter="resolution">Resolutions</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Document Statistics -->
+            <div class="document-stats mb-4">
+                <h6>Document Statistics</h6>
+                <div class="stat-item">
+                    <span>Total Documents:</span>
+                    <span id="totalDocuments">6</span>
+                </div>
+                <div class="stat-item">
+                    <span>Total Downloads:</span>
+                    <span id="totalDownloads">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Most Downloaded:</span>
+                    <span id="mostDownloaded">None yet</span>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-12">
+                    <!-- Loading indicator -->
+                    <div class="document-loading" id="documentLoading">
+                        <div class="spinner"></div>
+                        <p>Loading documents...</p>
+                    </div>
+                    
+                    <div class="document-item animate-fade-in" data-category="form" data-doc-id="1">
+                        <div class="d-flex align-items-center">
+                            <div class="document-icon bg-gradient-blue me-4">
+                                <i class="fas fa-file-alt text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">Barangay Clearance</h5>
+                                <div class="d-flex flex-wrap align-items-center mb-2">
+                                    <span class="badge bg-primary me-2">Forms</span>
+                                    <span class="text-muted me-3"><i class="far fa-calendar me-1"></i> Oct 15, 2025</span>
+                                    <span class="text-muted"><i class="far fa-file me-1"></i> 245 KB</span>
+                                    <span class="download-count" data-doc-id="1"><i class="fas fa-download ms-2"></i> <span>0</span></span>
+                                </div>
+                                <p class="text-muted mb-0">Application form for barangay clearance with requirements and process details.</p>
+                                <div class="document-tags">
+                                    <span class="document-tag">Government</span>
+                                    <span class="document-tag">Application</span>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <a href="php/download.php?id=1" class="btn btn-primary download-btn" data-doc-id="1">
+                                    <i class="fas fa-download me-1"></i> Download
+                                </a>
+                                <button class="btn btn-outline-secondary btn-sm mt-2 preview-btn" data-doc-id="1">
+                                    <i class="fas fa-eye me-1"></i> Preview
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-item animate-fade-in" data-category="form" data-doc-id="2">
+                        <div class="d-flex align-items-center">
+                            <div class="document-icon bg-gradient-purple me-4">
+                                <i class="fas fa-file-contract text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">Business Permit</h5>
+                                <div class="d-flex flex-wrap align-items-center mb-2">
+                                    <span class="badge bg-primary me-2">Forms</span>
+                                    <span class="text-muted me-3"><i class="far fa-calendar me-1"></i> Oct 10, 2025</span>
+                                    <span class="text-muted"><i class="far fa-file me-1"></i> 189 KB</span>
+                                    <span class="download-count" data-doc-id="2"><i class="fas fa-download ms-2"></i> <span>0</span></span>
+                                </div>
+                                <p class="text-muted mb-0">Application form for business permits and licensing requirements.</p>
+                                <div class="document-tags">
+                                    <span class="document-tag">Business</span>
+                                    <span class="document-tag">Permit</span>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <a href="php/download.php?id=2" class="btn btn-primary download-btn" data-doc-id="2">
+                                    <i class="fas fa-download me-1"></i> Download
+                                </a>
+                                <button class="btn btn-outline-secondary btn-sm mt-2 preview-btn" data-doc-id="2">
+                                    <i class="fas fa-eye me-1"></i> Preview
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-item animate-fade-in" data-category="form" data-doc-id="3">
+                        <div class="d-flex align-items-center">
+                            <div class="document-icon bg-gradient-green me-4">
+                                <i class="fas fa-file-certificate text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">Indigency Certificate</h5>
+                                <div class="d-flex flex-wrap align-items-center mb-2">
+                                    <span class="badge bg-primary me-2">Forms</span>
+                                    <span class="text-muted me-3"><i class="far fa-calendar me-1"></i> Oct 5, 2025</span>
+                                    <span class="text-muted"><i class="far fa-file me-1"></i> 156 KB</span>
+                                    <span class="download-count" data-doc-id="3"><i class="fas fa-download ms-2"></i> <span>0</span></span>
+                                </div>
+                                <p class="text-muted mb-0">Certificate of indigency for availing government assistance programs.</p>
+                                <div class="document-tags">
+                                    <span class="document-tag">Certificate</span>
+                                    <span class="document-tag">Assistance</span>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <a href="php/download.php?id=3" class="btn btn-primary download-btn" data-doc-id="3">
+                                    <i class="fas fa-download me-1"></i> Download
+                                </a>
+                                <button class="btn btn-outline-secondary btn-sm mt-2 preview-btn" data-doc-id="3">
+                                    <i class="fas fa-eye me-1"></i> Preview
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-item animate-fade-in" data-category="report" data-doc-id="4">
+                        <div class="d-flex align-items-center">
+                            <div class="document-icon bg-gradient-orange me-4">
+                                <i class="fas fa-chart-bar text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">Annual Report 2024</h5>
+                                <div class="d-flex flex-wrap align-items-center mb-2">
+                                    <span class="badge bg-success me-2">Reports</span>
+                                    <span class="text-muted me-3"><i class="far fa-calendar me-1"></i> Jan 15, 2025</span>
+                                    <span class="text-muted"><i class="far fa-file me-1"></i> 2.3 MB</span>
+                                    <span class="download-count" data-doc-id="4"><i class="fas fa-download ms-2"></i> <span>0</span></span>
+                                </div>
+                                <p class="text-muted mb-0">Comprehensive annual report of barangay activities, finances, and accomplishments for 2024.</p>
+                                <div class="document-tags">
+                                    <span class="document-tag">Annual</span>
+                                    <span class="document-tag">Financial</span>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <a href="php/download.php?id=4" class="btn btn-primary download-btn" data-doc-id="4">
+                                    <i class="fas fa-download me-1"></i> Download
+                                </a>
+                                <button class="btn btn-outline-secondary btn-sm mt-2 preview-btn" data-doc-id="4">
+                                    <i class="fas fa-eye me-1"></i> Preview
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-item animate-fade-in" data-category="report" data-doc-id="5">
+                        <div class="d-flex align-items-center">
+                            <div class="document-icon bg-gradient-blue me-4">
+                                <i class="fas fa-file-invoice-dollar text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">Q3 2025 Financial Report</h5>
+                                <div class="d-flex flex-wrap align-items-center mb-2">
+                                    <span class="badge bg-success me-2">Reports</span>
+                                    <span class="text-muted me-3"><i class="far fa-calendar me-1"></i> Oct 15, 2025</span>
+                                    <span class="text-muted"><i class="far fa-file me-1"></i> 1.8 MB</span>
+                                    <span class="download-count" data-doc-id="5"><i class="fas fa-download ms-2"></i> <span>0</span></span>
+                                </div>
+                                <p class="text-muted mb-0">Quarterly financial report detailing budget allocations and expenditures.</p>
+                                <div class="document-tags">
+                                    <span class="document-tag">Quarterly</span>
+                                    <span class="document-tag">Budget</span>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <a href="php/download.php?id=5" class="btn btn-primary download-btn" data-doc-id="5">
+                                    <i class="fas fa-download me-1"></i> Download
+                                </a>
+                                <button class="btn btn-outline-secondary btn-sm mt-2 preview-btn" data-doc-id="5">
+                                    <i class="fas fa-eye me-1"></i> Preview
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-item animate-fade-in" data-category="resolution" data-doc-id="6">
+                        <div class="d-flex align-items-center">
+                            <div class="document-icon bg-gradient-purple me-4">
+                                <i class="fas fa-gavel text-white"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">Resolution No. 2025-001</h5>
+                                <div class="d-flex flex-wrap align-items-center mb-2">
+                                    <span class="badge bg-info me-2">Resolutions</span>
+                                    <span class="text-muted me-3"><i class="far fa-calendar me-1"></i> Sep 20, 2025</span>
+                                    <span class="text-muted"><i class="far fa-file me-1"></i> 890 KB</span>
+                                    <span class="download-count" data-doc-id="6"><i class="fas fa-download ms-2"></i> <span>0</span></span>
+                                </div>
+                                <p class="text-muted mb-0">Official barangay resolution for infrastructure development approval.</p>
+                                <div class="document-tags">
+                                    <span class="document-tag">Resolution</span>
+                                    <span class="document-tag">Infrastructure</span>
+                                </div>
+                            </div>
+                            <div class="ms-3">
+                                <a href="php/download.php?id=6" class="btn btn-primary download-btn" data-doc-id="6">
+                                    <i class="fas fa-download me-1"></i> Download
+                                </a>
+                                <button class="btn btn-outline-secondary btn-sm mt-2 preview-btn" data-doc-id="6">
+                                    <i class="fas fa-eye me-1"></i> Preview
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- No results message -->
+                    <div id="noResultsMessage" class="text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No documents found</h4>
+                        <p class="text-muted">Try different keywords or filters</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="php/all-documents.php" class="btn btn-outline-primary">View All Documents</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feedback Section -->
+    <section id="feedback" class="py-5 bg-light">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col">
+                    <h2 class="section-title d-inline-block">Feedback & Reporting</h2>
+                    <p class="text-muted">Share your concerns, suggestions, or report irregularities</p>
+                </div>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body p-4">
+                            <div id="feedbackAlert" class="alert d-none"></div>
+                            
+                            <form id="feedbackForm">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Full Name (Optional)</label>
+                                    <input type="text" class="form-control" id="name" name="name" placeholder="Enter your full name (optional)">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Address (Optional)</label>
+                                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email (optional)">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="category" class="form-label">Category *</label>
+                                    <select class="form-select" id="category" name="category" required>
+                                        <option value="" selected disabled>Select a category</option>
+                                        <option value="suggestion">Suggestion</option>
+                                        <option value="concern">Concern</option>
+                                        <option value="complaint">Complaint</option>
+                                        <option value="irregularity">Report Irregularity</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select a category.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="subject" class="form-label">Subject *</label>
+                                    <input type="text" class="form-control" id="subject" name="subject" placeholder="Enter subject" required>
+                                    <div class="invalid-feedback">Please enter a subject.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">Message *</label>
+                                    <textarea class="form-control" id="message" name="message" rows="5" placeholder="Enter your message" required></textarea>
+                                    <div class="invalid-feedback">Please enter your message.</div>
+                                </div>
+                                
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="anonymous" name="anonymous">
+                                    <label class="form-check-label" for="anonymous">Submit anonymously</label>
+                                </div>
+                                
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary px-4" id="submitBtn">
+                                        <span id="submitText">Submit Feedback</span>
+                                        <span id="loadingSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h2 class="section-title d-inline-block">About This Portal</h2>
+                    <p class="mb-4">Welcome to our Barangay Transparency Portal! This website is designed to keep our community informed and engaged with local governance.</p>
+                    
+                    <p class="mb-4">Our mission is to provide clear, accessible information about how your barangay funds are being used and what projects are happening in our community. We believe that transparency builds trust between residents and local officials.</p>
+                    
+                    <p class="mb-4">Through this portal, you can:</p>
+                    
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded me-2">
+                                <i class="fas fa-check text-primary"></i>
+                            </div>
+                            <span>Track budget spending</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded me-2">
+                                <i class="fas fa-check text-primary"></i>
+                            </div>
+                            <span>Monitor project progress</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded me-2">
+                                <i class="fas fa-check text-primary"></i>
+                            </div>
+                            <span>Access important documents</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded me-2">
+                                <i class="fas fa-check text-primary"></i>
+                            </div>
+                            <span>View community locations</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded me-2">
+                                <i class="fas fa-check text-primary"></i>
+                            </div>
+                            <span>Submit feedback and concerns</span>
+                        </div>
+                    </div>
+                    
+                    <p class="mb-0">This portal is maintained by your barangay officials and is regularly updated with the latest information. We welcome your feedback and suggestions for improvement.</p>
+                </div>
+                
+                <div class="col-lg-6 text-center">
+                    <img src="images/noice.jpg" alt="About Barangay Portal" class="img-fluid rounded-3 shadow" style="width: 100%; max-width: 750px;">
+                </div>
+            </div>
+        </div>
+    </section>
+    
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <h5 class="mb-3">Barangay Transparency Portal</h5>
+                    <p class="mb-4">Promoting accountability, openness, and citizen engagement in local governance.</p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-white"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#home" class="text-white text-decoration-none">Home</a></li>
+                        <li class="mb-2"><a href="#budget" class="text-white text-decoration-none">Budget</a></li>
+                        <li class="mb-2"><a href="#projects" class="text-white text-decoration-none">Projects</a></li>
+                        <li class="mb-2"><a href="#location" class="text-white text-decoration-none">Location</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="mb-3">Contact Info</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2"></i> Barangay Hall, Main Street</li>
+                        <li class="mb-2"><i class="fas fa-phone me-2"></i> (032) 123-4567</li>
+                        <li class="mb-2"><i class="fas fa-envelope me-2"></i> info@barangayportal.gov.ph</li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3">
+                    <h5 class="mb-3">Newsletter</h5>
+                    <p class="mb-3">Subscribe to receive updates on new projects and announcements.</p>
+                    <div class="input-group">
+                        <input type="email" class="form-control" id="newsletterEmail" placeholder="Your email">
+                        <button class="btn btn-primary" type="button" id="subscribeBtn">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-4 bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">© 2025 Barangay Transparency Portal. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">A project by BSIT Students of Cebu Roosevelt Memorial Colleges</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Location Photos Modal -->
+    <div class="modal fade" id="photosModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="photosModalTitle">Location Photos</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="location-header">
+                        <div>
+                            <h4 class="location-title" id="locationTitle">Location Name</h4>
+                            <p class="text-muted mb-0" id="locationDescription"></p>
+                        </div>
+                    </div>
+                    <div class="location-photos" id="locationPhotos">
+                        <!-- Photos will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Preview Modal -->
+    <div class="preview-overlay" id="documentPreview">
+        <div class="preview-content">
+            <button class="close-preview" id="closePreview">&times;</button>
+            <iframe id="previewFrame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // ============================================
+        // DOCUMENT MANAGEMENT SYSTEM
+        // ============================================
+        
+        class DocumentManager {
+            constructor() {
+                this.downloads = JSON.parse(localStorage.getItem('documentDownloads') || '{}');
+                this.init();
+            }
+            
+            init() {
+                this.initFilters();
+                this.initSearch();
+                this.initDownloads();
+                this.initPreviews();
+                this.updateStats();
+                this.updateFileSizes();
+                this.applyCategoryColors();
+                this.showWelcomeMessage();
+            }
+            
+            initFilters() {
+                const filterButtons = document.querySelectorAll('#documentFilters .btn');
+                
+                filterButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                        
+                        const filter = e.target.getAttribute('data-filter');
+                        this.filterDocuments(filter);
+                    });
+                });
+            }
+            
+            filterDocuments(filter) {
+                const documentItems = document.querySelectorAll('.document-item');
+                let visibleCount = 0;
+                
+                documentItems.forEach(item => {
+                    const category = item.getAttribute('data-category');
+                    
+                    if (filter === 'all' || category === filter) {
+                        item.style.display = 'flex';
+                        visibleCount++;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                this.showNoResultsMessage(visibleCount === 0);
+            }
+            
+            initSearch() {
+                const searchInput = document.getElementById('documentSearch');
+                const searchButton = document.getElementById('searchButton');
+                
+                if (searchButton) {
+                    searchButton.addEventListener('click', () => this.performSearch());
+                }
+                
+                if (searchInput) {
+                    searchInput.addEventListener('keyup', (e) => {
+                        if (e.key === 'Enter') {
+                            this.performSearch();
+                        }
+                    });
+                    
+                    // Clear search on input change
+                    searchInput.addEventListener('input', () => {
+                        if (!searchInput.value.trim()) {
+                            this.clearSearch();
+                        }
+                    });
+                }
+            }
+            
+            performSearch() {
+                const searchTerm = document.getElementById('documentSearch').value.toLowerCase();
+                const documentItems = document.querySelectorAll('.document-item');
+                let visibleCount = 0;
+                
+                documentItems.forEach(item => {
+                    const title = item.querySelector('h5').textContent.toLowerCase();
+                    const description = item.querySelector('p').textContent.toLowerCase();
+                    
+                    // Remove existing highlights
+                    this.removeHighlights(item);
+                    
+                    if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                        visibleCount++;
+                        
+                        // Highlight search term
+                        if (searchTerm) {
+                            this.highlightText(item, searchTerm);
+                        }
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                this.showNoResultsMessage(visibleCount === 0);
+            }
+            
+            highlightText(element, searchTerm) {
+                const elements = element.querySelectorAll('h5, p');
+                
+                elements.forEach(el => {
+                    const text = el.innerHTML;
+                    const regex = new RegExp(`(${searchTerm})`, 'gi');
+                    const highlighted = text.replace(regex, '<span class="highlight">$1</span>');
+                    el.innerHTML = highlighted;
+                });
+            }
+            
+            removeHighlights(element) {
+                const highlights = element.querySelectorAll('.highlight');
+                highlights.forEach(highlight => {
+                    const parent = highlight.parentNode;
+                    parent.replaceChild(document.createTextNode(highlight.textContent), highlight);
+                    parent.normalize();
+                });
+            }
+            
+            clearSearch() {
+                const documentItems = document.querySelectorAll('.document-item');
+                documentItems.forEach(item => {
+                    item.style.display = 'flex';
+                    this.removeHighlights(item);
+                });
+                this.showNoResultsMessage(false);
+                document.getElementById('documentSearch').value = '';
+            }
+            
+            initDownloads() {
+                const downloadButtons = document.querySelectorAll('.download-btn');
+                
+                downloadButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const docId = e.target.getAttribute('data-doc-id') || 
+                                     e.target.closest('.download-btn').getAttribute('data-doc-id');
+                        this.trackDownload(docId);
+                    });
+                });
+                
+                // Update download counts from localStorage
+                this.updateDownloadCounts();
+            }
+            
+            trackDownload(docId) {
+                // Increment count
+                this.downloads[docId] = (this.downloads[docId] || 0) + 1;
+                localStorage.setItem('documentDownloads', JSON.stringify(this.downloads));
+                
+                // Update UI
+                this.updateDownloadCount(docId);
+                this.updateStats();
+                
+                // Show success message
+                this.showDownloadSuccess(docId);
+            }
+            
+            updateDownloadCounts() {
+                Object.keys(this.downloads).forEach(docId => {
+                    this.updateDownloadCount(docId);
+                });
+            }
+            
+            updateDownloadCount(docId) {
+                const countElement = document.querySelector(`.download-count[data-doc-id="${docId}"] span`);
+                if (countElement) {
+                    countElement.textContent = this.downloads[docId] || 0;
+                }
+            }
+            
+            initPreviews() {
+                const previewButtons = document.querySelectorAll('.preview-btn');
+                const previewOverlay = document.getElementById('documentPreview');
+                const closePreview = document.getElementById('closePreview');
+                
+                previewButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const docId = e.target.getAttribute('data-doc-id') || 
+                                     e.target.closest('.preview-btn').getAttribute('data-doc-id');
+                        this.showPreview(docId);
+                    });
+                });
+                
+                if (closePreview) {
+                    closePreview.addEventListener('click', () => {
+                        previewOverlay.style.display = 'none';
+                    });
+                }
+                
+                // Close preview when clicking outside
+                previewOverlay.addEventListener('click', (e) => {
+                    if (e.target === previewOverlay) {
+                        previewOverlay.style.display = 'none';
+                    }
+                });
+            }
+            
+            showPreview(docId) {
+                const previewOverlay = document.getElementById('documentPreview');
+                const previewFrame = document.getElementById('previewFrame');
+                
+                // For demo purposes, show a message
+                // In real implementation, this would load the actual document
+                previewFrame.src = `php/download.php?id=${docId}`;
+                previewOverlay.style.display = 'flex';
+            }
+            
+            updateStats() {
+                const totalDownloads = Object.values(this.downloads).reduce((sum, count) => sum + count, 0);
+                const totalDocuments = document.querySelectorAll('.document-item').length;
+                
+                // Find most downloaded document
+                let mostDownloaded = 'None yet';
+                let maxDownloads = 0;
+                
+                Object.keys(this.downloads).forEach(docId => {
+                    if (this.downloads[docId] > maxDownloads) {
+                        maxDownloads = this.downloads[docId];
+                        const docElement = document.querySelector(`.document-item[data-doc-id="${docId}"] h5`);
+                        mostDownloaded = docElement ? docElement.textContent : `Document ${docId}`;
+                    }
+                });
+                
+                // Update UI
+                document.getElementById('totalDownloads').textContent = totalDownloads;
+                document.getElementById('totalDocuments').textContent = totalDocuments;
+                document.getElementById('mostDownloaded').textContent = mostDownloaded;
+            }
+            
+            updateFileSizes() {
+                document.querySelectorAll('.document-item').forEach(item => {
+                    const sizeElement = item.querySelector('.text-muted:has(.fa-file)');
+                    if (sizeElement) {
+                        const text = sizeElement.textContent;
+                        const match = text.match(/(\d+(\.\d+)?)\s*(KB|MB)/);
+                        if (match) {
+                            const size = parseFloat(match[1]);
+                            const unit = match[3];
+                            const formatted = this.formatFileSize(size, unit);
+                            sizeElement.textContent = formatted;
+                        }
+                    }
+                });
+            }
+            
+            formatFileSize(size, unit) {
+                const units = ['Bytes', 'KB', 'MB', 'GB'];
+                let index = units.indexOf(unit);
+                
+                while (size >= 1024 && index < units.length - 1) {
+                    size /= 1024;
+                    index++;
+                }
+                
+                return `${size.toFixed(1)} ${units[index]}`;
+            }
+            
+            applyCategoryColors() {
+                const categories = {
+                    'report': 'bg-success',
+                    'form': 'bg-primary',
+                    'resolution': 'bg-info'
+                };
+                
+                document.querySelectorAll('.document-item').forEach(item => {
+                    const category = item.getAttribute('data-category');
+                    const badge = item.querySelector('.badge');
+                    
+                    if (badge && categories[category]) {
+                        badge.className = `badge ${categories[category]} me-2`;
+                    }
+                });
+            }
+            
+            showNoResultsMessage(show) {
+                const noResultsMessage = document.getElementById('noResultsMessage');
+                if (noResultsMessage) {
+                    noResultsMessage.style.display = show ? 'block' : 'none';
+                }
+            }
+            
+            showDownloadSuccess(docId) {
+                // Find document name
+                const docElement = document.querySelector(`.document-item[data-doc-id="${docId}"] h5`);
+                const docName = docElement ? docElement.textContent : `Document ${docId}`;
+                
+                // Create and show toast notification
+                const toast = document.createElement('div');
+                toast.className = 'alert alert-success alert-fixed';
+                toast.style.position = 'fixed';
+                toast.style.top = '20px';
+                toast.style.right = '20px';
+                toast.style.zIndex = '9999';
+                toast.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <div>
+                            <strong>Download Started!</strong>
+                            <div>${docName}</div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(toast);
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+            
+            showWelcomeMessage() {
+                if (!localStorage.getItem('documentPortalVisited')) {
+                    setTimeout(() => {
+                        const welcomeMsg = `
+                            <div class="alert alert-info alert-fixed">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <div>
+                                        <strong>Welcome to the Document Portal!</strong>
+                                        <div>Filter, search, and download barangay documents.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        const div = document.createElement('div');
+                        div.innerHTML = welcomeMsg;
+                        document.body.appendChild(div.firstElementChild);
+                        
+                        setTimeout(() => {
+                            const alert = document.querySelector('.alert-fixed');
+                            if (alert) alert.remove();
+                        }, 5000);
+                        
+                        localStorage.setItem('documentPortalVisited', 'true');
+                    }, 1000);
+                }
+            }
+        }
+        
+        // ============================================
+        // EXISTING FUNCTIONALITY (from your original code)
+        // ============================================
+        
+        let map;
+
+        function initMap() {
+            if (typeof L === 'undefined') {
+                console.error('Leaflet map library not loaded!');
+                return;
+            }
+
+            map = L.map('map').setView([11.0513, 124.0055], 14);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            loadExistingMarkers();
+        }
+
+        function loadExistingMarkers() {
+            const savedLocations = JSON.parse(localStorage.getItem('barangayLocations') || '{}');
+            
+            if (Object.keys(savedLocations).length === 0) {
+                createDefaultLocations();
+                return;
+            }
+            
+            Object.keys(savedLocations).forEach(locationId => {
+                const location = savedLocations[locationId];
+                addMarkerToMap(locationId, location);
+            });
+        }
+
+        function createDefaultLocations() {
+            const defaultLocations = {
+                'barangay-hall': {
+                    name: 'Barangay Hall',
+                    description: 'Main administrative office',
+                    latlng: { lat: 11.0513, lng: 124.0055 },
+                    photos: [
+                        {
+                            url: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                            name: 'Barangay Hall Front View',
+                            uploaded: new Date().toISOString()
+                        }
+                    ]
+                },
+                'health-center': {
+                    name: 'Health Center',
+                    description: 'Community health center',
+                    latlng: { lat: 11.0500, lng: 124.0065 },
+                    photos: [
+                        {
+                            url: 'https://images.unsplash.com/photo-1584467735871-8db9ac8e5e3a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                            name: 'Health Center Building',
+                            uploaded: new Date().toISOString()
+                        }
+                    ]
+                }
+            };
+
+            localStorage.setItem('barangayLocations', JSON.stringify(defaultLocations));
+            loadExistingMarkers();
+        }
+
+        function addMarkerToMap(locationId, location) {
+            const hasPhotos = location.photos && location.photos.length > 0;
+            
+            const marker = L.marker([location.latlng.lat, location.latlng.lng], {
+                icon: L.divIcon({
+                    className: `photo-marker ${hasPhotos ? 'has-photos' : ''}`,
+                    html: `<i class="fas fa-camera"></i>${hasPhotos ? `<div class="photo-count">${location.photos.length}</div>` : ''}`,
+                    iconSize: [40, 40],
+                    iconAnchor: [20, 20]
+                })
+            }).addTo(map);
+            
+            marker.on('click', function() {
+                showLocationPhotos(locationId);
+            });
+            
+            marker.bindPopup(`
+                <div class="text-center">
+                    <h6>${location.name}</h6>
+                    <p class="mb-1">${location.photos ? location.photos.length : 0} photos</p>
+                    <small class="text-muted">${location.description}</small>
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-primary" onclick="showLocationPhotos('${locationId}')">
+                            View Photos
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function showLocationPhotos(locationId) {
+            const locations = JSON.parse(localStorage.getItem('barangayLocations') || '{}');
+            const location = locations[locationId];
+            
+            if (!location) return;
+            
+            document.getElementById('photosModalTitle').textContent = `${location.name} Photos`;
+            document.getElementById('locationTitle').textContent = location.name;
+            document.getElementById('locationDescription').textContent = location.description;
+            
+            const locationPhotos = document.getElementById('locationPhotos');
+            locationPhotos.innerHTML = '';
+            
+            if (location.photos && location.photos.length > 0) {
+                location.photos.forEach((photo, index) => {
+                    const photoItem = document.createElement('div');
+                    photoItem.className = 'photo-item mb-3';
+                    photoItem.innerHTML = `
+                        <img src="${photo.url}" alt="${photo.name}" class="img-fluid rounded">
+                    `;
+                    locationPhotos.appendChild(photoItem);
+                });
+            } else {
+                locationPhotos.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="fas fa-images fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No photos yet for this location</p>
+                    </div>
+                `;
+            }
+            
+            const photosModal = new bootstrap.Modal(document.getElementById('photosModal'));
+            photosModal.show();
+        }
+
+        // ============================================
+        // INITIALIZE EVERYTHING ON PAGE LOAD
+        // ============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize map
+            initMap();
+            
+            // Initialize budget chart
+            const budgetCtx = document.getElementById('budgetChart');
+            if (budgetCtx) {
+                const budgetChart = new Chart(budgetCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Infrastructure', 'Health Services', 'Education', 'Livelihood', 'Social Services', 'Administrative'],
+                        datasets: [{
+                            data: [1500000, 800000, 600000, 700000, 1000000, 1180000],
+                            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b'],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            }
+
+            // Initialize Document Management System
+            const docManager = new DocumentManager();
+            
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // FEEDBACK FORM SUBMISSION
+            const feedbackForm = document.getElementById('feedbackForm');
+            if (feedbackForm) {
+                feedbackForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const submitBtn = document.getElementById('submitBtn');
+                    const submitText = document.getElementById('submitText');
+                    const loadingSpinner = document.getElementById('loadingSpinner');
+                    const feedbackAlert = document.getElementById('feedbackAlert');
+                    
+                    if (!this.checkValidity()) {
+                        this.classList.add('was-validated');
+                        return;
+                    }
+                    
+                    const formData = {
+                        action: 'submit',
+                        category: document.getElementById('category').value,
+                        subject: document.getElementById('subject').value,
+                        message: document.getElementById('message').value,
+                        is_anonymous: document.getElementById('anonymous').checked ? 1 : 0
+                    };
+                    
+                    try {
+                        submitBtn.disabled = true;
+                        submitText.textContent = 'Submitting...';
+                        loadingSpinner.classList.remove('d-none');
+                        feedbackAlert.classList.add('d-none');
+                        
+                        const response = await fetch('php/feedback-api.php', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(formData)
+                        });
+                        
+                        const result = await response.json();
+                        
+                        feedbackAlert.classList.remove('d-none');
+                        
+                        if (result.success) {
+                            feedbackAlert.className = 'alert alert-success';
+                            feedbackAlert.innerHTML = `
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-check-circle me-2 fs-4"></i>
+                                    <div>
+                                        <h6 class="mb-1">Feedback Submitted Successfully!</h6>
+                                        <p class="mb-0">Thank you for your feedback. Your submission has been received.</p>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            this.reset();
+                            this.classList.remove('was-validated');
+                            
+                            setTimeout(() => {
+                                feedbackAlert.classList.add('d-none');
+                            }, 5000);
+                        } else {
+                            feedbackAlert.className = 'alert alert-danger';
+                            feedbackAlert.innerHTML = `
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-exclamation-circle me-2 fs-4"></i>
+                                    <div>
+                                        <h6 class="mb-1">Submission Failed</h6>
+                                        <p class="mb-0">${result.message || 'There was an error submitting your feedback. Please try again.'}</p>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        
+                    } catch (error) {
+                        console.error('Error:', error);
+                        feedbackAlert.className = 'alert alert-danger';
+                        feedbackAlert.innerHTML = `
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-exclamation-circle me-2 fs-4"></i>
+                                <div>
+                                    <h6 class="mb-1">Network Error</h6>
+                                    <p class="mb-0">Unable to connect to the server. Please check your internet connection and try again.</p>
+                                </div>
+                            </div>
+                        `;
+                        feedbackAlert.classList.remove('d-none');
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitText.textContent = 'Submit Feedback';
+                        loadingSpinner.classList.add('d-none');
+                        
+                        feedbackAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+                
+                const requiredFields = ['category', 'subject', 'message'];
+                requiredFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (field) {
+                        field.addEventListener('blur', function() {
+                            if (this.value.trim() === '') {
+                                this.classList.add('is-invalid');
+                            } else {
+                                this.classList.remove('is-invalid');
+                            }
+                        });
+                        
+                        field.addEventListener('input', function() {
+                            if (this.value.trim() !== '') {
+                                this.classList.remove('is-invalid');
+                            }
+                        });
+                    }
+                });
+            }
+
+            // PROJECT FILTERING
+            const projectFilters = document.querySelectorAll('#projectFilters button');
+            projectFilters.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    projectFilters.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filter = this.getAttribute('data-filter');
+                    const projectCards = document.querySelectorAll('.project-card');
+                    
+                    projectCards.forEach(card => {
+                        if (filter === 'all') {
+                            card.style.display = 'block';
+                        } else {
+                            const category = card.getAttribute('data-category');
+                            card.style.display = category === filter ? 'block' : 'none';
+                        }
+                    });
+                });
+            });
+
+            // NEWSLETTER SUBSCRIPTION
+            const subscribeBtn = document.getElementById('subscribeBtn');
+            const newsletterEmail = document.getElementById('newsletterEmail');
+            
+            subscribeBtn.addEventListener('click', function() {
+                const email = newsletterEmail.value.trim();
+                
+                if (!email || !validateEmail(email)) {
+                    alert('Please enter a valid email address.');
+                    return;
+                }
+                
+                // In a real app, you would send this to a server
+                // For demo purposes, we'll just show a success message
+                const subscriptions = JSON.parse(localStorage.getItem('newsletterSubscriptions') || '[]');
+                subscriptions.push({
+                    email: email,
+                    date: new Date().toISOString()
+                });
+                localStorage.setItem('newsletterSubscriptions', JSON.stringify(subscriptions));
+                
+                alert('Thank you for subscribing to our newsletter!');
+                newsletterEmail.value = '';
+            });
+
+            function validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+
+            // Smooth animation for elements
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.card, .document-item').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+            
+            // Hide loading indicator after 1 second
+            setTimeout(() => {
+                const loadingIndicator = document.getElementById('documentLoading');
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'none';
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
